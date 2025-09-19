@@ -27,6 +27,22 @@ CREATE TABLE `articles` (
   CONSTRAINT `articles_ibfk_1` FOREIGN KEY (`author_id`) REFERENCES `school_publication_users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Categories for articles
+CREATE TABLE `categories` (
+  `category_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`category_id`),
+  UNIQUE KEY `uniq_category_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Link articles to categories (optional)
+ALTER TABLE `articles`
+  ADD COLUMN `category_id` int(11) DEFAULT NULL AFTER `image_path`,
+  ADD KEY `category_id` (`category_id`),
+  ADD CONSTRAINT `articles_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`) ON DELETE SET NULL;
+
 CREATE TABLE `edit_requests` (
   `request_id` int(11) NOT NULL AUTO_INCREMENT,
   `article_id` int(11) NOT NULL,

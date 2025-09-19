@@ -13,10 +13,10 @@ class Article extends Database
      * @param string|null $image_path The path to the article image.
      * @return int The ID of the newly created article.
      */
-    public function createArticle($title, $content, $author_id, $image_path = null)
+    public function createArticle($title, $content, $author_id, $image_path = null, $category_id = null)
     {
-        $sql = "INSERT INTO articles (title, content, author_id, is_active, image_path) VALUES (?, ?, ?, 1, ?)";
-        $this->executeNonQuery($sql, [$title, $content, $author_id, $image_path]);
+        $sql = "INSERT INTO articles (title, content, author_id, is_active, image_path, category_id) VALUES (?, ?, ?, 1, ?, ?)";
+        $this->executeNonQuery($sql, [$title, $content, $author_id, $image_path, $category_id]);
         return $this->lastInsertId();
     }
 
@@ -28,12 +28,13 @@ class Article extends Database
     public function getArticles($id = null)
     {
         if ($id) {
-            $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin FROM articles JOIN school_publication_users ON articles.author_id = school_publication_users.user_id WHERE article_id = ?";
+            $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin, c.name AS category_name FROM articles JOIN school_publication_users ON articles.author_id = school_publication_users.user_id LEFT JOIN categories c ON articles.category_id = c.category_id WHERE article_id = ?";
             return $this->executeQuerySingle($sql, [$id]);
         }
-        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin FROM articles 
+        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin, c.name AS category_name FROM articles 
                 JOIN school_publication_users ON 
                 articles.author_id = school_publication_users.user_id 
+                LEFT JOIN categories c ON articles.category_id = c.category_id
                 ORDER BY articles.created_at DESC";
 
         return $this->executeQuery($sql);
@@ -42,12 +43,13 @@ class Article extends Database
     public function getActiveArticles($id = null)
     {
         if ($id) {
-            $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin FROM articles JOIN school_publication_users ON articles.author_id = school_publication_users.user_id WHERE article_id = ?";
+            $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin, c.name AS category_name FROM articles JOIN school_publication_users ON articles.author_id = school_publication_users.user_id LEFT JOIN categories c ON articles.category_id = c.category_id WHERE article_id = ?";
             return $this->executeQuerySingle($sql, [$id]);
         }
-        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin FROM articles 
+        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin, c.name AS category_name FROM articles 
                 JOIN school_publication_users ON 
                 articles.author_id = school_publication_users.user_id 
+                LEFT JOIN categories c ON articles.category_id = c.category_id
                 WHERE is_active = 1 ORDER BY articles.created_at DESC";
 
         return $this->executeQuery($sql);
@@ -56,9 +58,10 @@ class Article extends Database
 
     public function getArticlesByUserID($user_id)
     {
-        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin FROM articles 
+        $sql = "SELECT articles.*, school_publication_users.username, school_publication_users.is_admin, c.name AS category_name FROM articles 
                 JOIN school_publication_users ON 
                 articles.author_id = school_publication_users.user_id
+                LEFT JOIN categories c ON articles.category_id = c.category_id
                 WHERE author_id = ? ORDER BY articles.created_at DESC";
         return $this->executeQuery($sql, [$user_id]);
     }
@@ -71,15 +74,14 @@ class Article extends Database
      * @param string|null $image_path The new image path.
      * @return int The number of affected rows.
      */
-    public function updateArticle($id, $title, $content, $image_path = null)
+    public function updateArticle($id, $title, $content, $image_path = null, $category_id = null)
     {
-        if ($image_path) {
-            $sql = "UPDATE articles SET title = ?, content = ?, image_path = ? WHERE article_id = ?";
-            return $this->executeNonQuery($sql, [$title, $content, $image_path, $id]);
-        } else {
-            $sql = "UPDATE articles SET title = ?, content = ? WHERE article_id = ?";
-            return $this->executeNonQuery($sql, [$title, $content, $id]);
+        if ($image_path !== null) {
+            $sql = "UPDATE articles SET title = ?, content = ?, image_path = ?, category_id = ? WHERE article_id = ?";
+            return $this->executeNonQuery($sql, [$title, $content, $image_path, $category_id, $id]);
         }
+        $sql = "UPDATE articles SET title = ?, content = ?, category_id = ? WHERE article_id = ?";
+        return $this->executeNonQuery($sql, [$title, $content, $category_id, $id]);
     }
 
     /**

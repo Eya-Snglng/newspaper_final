@@ -354,6 +354,9 @@ if (!$userObj->isAdmin()) {
                 <div class="article-meta">
                   <span class="article-author"><i class="fas fa-user mr-1"></i><?php echo $article['username']; ?></span>
                   <span class="article-date ml-3"><i class="far fa-clock mr-1"></i><?php echo $article['created_at']; ?></span>
+                  <?php if (!empty($article['category_name'])) { ?>
+                    <span class="badge badge-pill badge-info ml-3">Category: <?php echo htmlspecialchars($article['category_name']); ?></span>
+                  <?php } ?>
                 </div>
 
                 <p class="card-text"><?php echo $article['content']; ?></p>
@@ -377,7 +380,7 @@ if (!$userObj->isAdmin()) {
 
                 <div class="update-article-form d-none">
                   <h4 class="edit-header"><i class="fas fa-edit"></i> Edit Article</h4>
-                  <form action="handleForms.php" method="POST" enctype="multipart/form-data">
+                  <form action="core/handleForms.php" method="POST" enctype="multipart/form-data">
                     <input type="file" name="image">
                     <button type="submit" name="uploadImageBtn">Upload</button>
                   </form>
@@ -386,6 +389,14 @@ if (!$userObj->isAdmin()) {
                   </div>
                   <div class="form-group">
                     <textarea name="description" class="form-control" rows="5"><?php echo $article['content']; ?></textarea>
+                  </div>
+                  <div class="form-group">
+                    <select class="form-control" name="category_id">
+                      <option value="">Select Category (optional)</option>
+                      <?php $categories = $categoryObj->getCategories(); foreach ($categories as $category) { ?>
+                        <option value="<?php echo $category['category_id']; ?>" <?php echo ($article['category_id'] == $category['category_id']) ? 'selected' : '' ?>><?php echo htmlspecialchars($category['name']); ?></option>
+                      <?php } ?>
+                    </select>
                   </div>
                   <div class="form-group">
                     <div class="custom-file">

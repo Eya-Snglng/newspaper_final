@@ -83,8 +83,9 @@ if (isset($_GET['logoutUserBtn'])) {
 if (isset($_POST['insertArticleBtn'])) {
 	$title = htmlspecialchars(trim($_POST['title']));
 	$description = htmlspecialchars(trim($_POST['description']));
-	$author_id = $_SESSION['user_id'];
-	$image_path = null;
+    $author_id = $_SESSION['user_id'];
+    $image_path = null;
+    $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null;
 
 	// Handle image upload
 	if (isset($_FILES['article_image']) && $_FILES['article_image']['error'] == 0) {
@@ -122,8 +123,8 @@ if (isset($_POST['insertArticleBtn'])) {
 		}
 	}
 
-	if (!empty($title) && !empty($description)) {
-		if ($articleObj->createArticle($title, $description, $author_id, $image_path)) {
+    if (!empty($title) && !empty($description)) {
+        if ($articleObj->createArticle($title, $description, $author_id, $image_path, $category_id)) {
 			header("Location: ../index.php");
 			exit;
 		} else {
@@ -140,7 +141,8 @@ if (isset($_POST['editArticleBtn'])) {
 	$title = htmlspecialchars(trim($_POST['title']));
 	$description = htmlspecialchars(trim($_POST['description']));
 	$article_id = $_POST['article_id'];
-	$image_path = null;
+    $image_path = null;
+    $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null;
 
 	// Handle image upload for edit
 	if (isset($_FILES['article_image']) && $_FILES['article_image']['error'] == 0) {
@@ -176,8 +178,8 @@ if (isset($_POST['editArticleBtn'])) {
 		}
 	}
 
-	if (!empty($title) && !empty($description)) {
-		$result = $articleObj->updateArticle($article_id, $title, $description, $image_path);
+    if (!empty($title) && !empty($description)) {
+        $result = $articleObj->updateArticle($article_id, $title, $description, $image_path, $category_id);
 		if ($result > 0) {
 			$_SESSION['message'] = "Article updated successfully!";
 			$_SESSION['status'] = '200';

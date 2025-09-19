@@ -334,6 +334,14 @@ if ($userObj->isAdmin()) {
           <textarea name="description" class="form-control" placeholder="Write your article content here..." rows="5" required></textarea>
         </div>
         <div class="form-group">
+          <select class="form-control" name="category_id">
+            <option value="">Select Category (optional)</option>
+            <?php $categories = $categoryObj->getCategories(); foreach ($categories as $category) { ?>
+              <option value="<?php echo $category['category_id']; ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+            <?php } ?>
+          </select>
+        </div>
+        <div class="form-group">
           <div class="custom-file">
             <input type="file" class="custom-file-input" id="article_image" name="article_image">
             <label class="custom-file-label" for="article_image">Choose article image</label>
@@ -392,6 +400,9 @@ if ($userObj->isAdmin()) {
                 <div class="article-meta">
                   <span class="article-author"><i class="fas fa-user mr-1"></i><?php echo $article['username']; ?></span>
                   <span class="article-date ml-3"><i class="far fa-clock mr-1"></i><?php echo $article['created_at']; ?></span>
+                  <?php if (!empty($article['category_name'])) { ?>
+                    <span class="badge badge-pill badge-info ml-3">Category: <?php echo htmlspecialchars($article['category_name']); ?></span>
+                  <?php } ?>
                 </div>
                 
                 <p class="card-text"><?php echo $article['content']; ?></p>
