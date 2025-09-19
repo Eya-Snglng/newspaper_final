@@ -9,6 +9,12 @@
   <div class="collapse navbar-collapse" id="navbarNav">
     <ul class="navbar-nav ml-auto bubble-menu">
       <li class="nav-item">
+        <a class="nav-link d-flex align-items-center bubble-link" href="manage_categories.php">
+          <span class="icon-chip"><i class="fas fa-tags"></i></span>
+          <span>Categories</span>
+        </a>
+      </li>
+      <li class="nav-item">
         <a class="nav-link d-flex align-items-center bubble-link" href="articles_from_students.php">
           <span class="icon-chip"><i class="fas fa-hourglass-half"></i></span>
           <span>Pending</span>

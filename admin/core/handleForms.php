@@ -45,6 +45,64 @@ if (isset($_POST['insertNewUserBtn'])) {
 	}
 }
 
+// Category management
+if (isset($_POST['createCategoryBtn'])) {
+    $name = htmlspecialchars(trim($_POST['name']));
+    $description = isset($_POST['description']) ? htmlspecialchars(trim($_POST['description'])) : null;
+    if (!empty($name)) {
+        if ($categoryObj->categoryNameExists($name)) {
+            $_SESSION['message'] = "Category name already exists.";
+            $_SESSION['status'] = '400';
+        } else {
+            if ($categoryObj->createCategory($name, $description)) {
+                $_SESSION['message'] = "Category created.";
+                $_SESSION['status'] = '200';
+            } else {
+                $_SESSION['message'] = "Failed to create category.";
+                $_SESSION['status'] = '400';
+            }
+        }
+    } else {
+        $_SESSION['message'] = "Name is required.";
+        $_SESSION['status'] = '400';
+    }
+    header("Location: ../manage_categories.php");
+    exit;
+}
+
+if (isset($_POST['updateCategoryBtn'])) {
+    $category_id = (int)$_POST['category_id'];
+    $name = htmlspecialchars(trim($_POST['name']));
+    $description = isset($_POST['description']) ? htmlspecialchars(trim($_POST['description'])) : null;
+    if (!empty($name)) {
+        if ($categoryObj->updateCategory($category_id, $name, $description)) {
+            $_SESSION['message'] = "Category updated.";
+            $_SESSION['status'] = '200';
+        } else {
+            $_SESSION['message'] = "Failed to update category.";
+            $_SESSION['status'] = '400';
+        }
+    } else {
+        $_SESSION['message'] = "Name is required.";
+        $_SESSION['status'] = '400';
+    }
+    header("Location: ../manage_categories.php");
+    exit;
+}
+
+if (isset($_POST['deleteCategoryBtn'])) {
+    $category_id = (int)$_POST['category_id'];
+    if ($categoryObj->deleteCategory($category_id)) {
+        $_SESSION['message'] = "Category deleted.";
+        $_SESSION['status'] = '200';
+    } else {
+        $_SESSION['message'] = "Failed to delete category.";
+        $_SESSION['status'] = '400';
+    }
+    echo "1";
+    exit;
+}
+
 if (isset($_POST['loginUserBtn'])) {
 	$email = trim($_POST['email']);
 	$password = trim($_POST['password']);
@@ -77,7 +135,8 @@ if (isset($_GET['logoutUserBtn'])) {
 if (isset($_POST['insertArticleBtn'])) {
 	$title = htmlspecialchars(trim($_POST['title']));
 	$description = htmlspecialchars(trim($_POST['description']));
-	$author_id = $_SESSION['user_id'];
+    $author_id = $_SESSION['user_id'];
+    $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null;
 	$image_path = null;
 
 
@@ -117,7 +176,7 @@ if (isset($_POST['insertArticleBtn'])) {
 	}
 
 	if (!empty($title) && !empty($description)) {
-		if ($articleObj->createArticle($title, $description, $author_id, $image_path)) {
+        if ($articleObj->createArticle($title, $description, $author_id, $image_path, $category_id)) {
 			header("Location: ../articles_from_students.php");
 			exit;
 		}
@@ -127,7 +186,8 @@ if (isset($_POST['insertArticleBtn'])) {
 if (isset($_POST['insertAdminArticleBtn'])) {
 	$title = htmlspecialchars(trim($_POST['title']));
 	$description = htmlspecialchars(trim($_POST['description']));
-	$author_id = $_SESSION['user_id'];
+    $author_id = $_SESSION['user_id'];
+    $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null;
 	$image_path = null;
 
 
@@ -167,7 +227,7 @@ if (isset($_POST['insertAdminArticleBtn'])) {
 	}
 
 	if (!empty($title) && !empty($description)) {
-		if ($articleObj->createArticle($title, $description, $author_id, $image_path)) {
+        if ($articleObj->createArticle($title, $description, $author_id, $image_path, $category_id)) {
 			header("Location: ../index.php");
 			exit;
 		}
@@ -178,7 +238,8 @@ if (isset($_POST['editArticleBtn'])) {
 	$title = htmlspecialchars(trim($_POST['title']));
 	$description = htmlspecialchars(trim($_POST['description']));
 	$article_id = $_POST['article_id'];
-	$image_path = null;
+    $image_path = null;
+    $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null;
 
 	// Handle image upload for edit
 	if (isset($_FILES['article_image']) && $_FILES['article_image']['error'] == 0) {
@@ -214,8 +275,8 @@ if (isset($_POST['editArticleBtn'])) {
 		}
 	}
 
-	if (!empty($title) && !empty($description)) {
-		if ($articleObj->updateArticle($article_id, $title, $description, $image_path)) {
+    if (!empty($title) && !empty($description)) {
+        if ($articleObj->updateArticle($article_id, $title, $description, $image_path, $category_id)) {
 			header("Location: ../articles_submitted.php");
 			exit;
 		}
